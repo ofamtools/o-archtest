@@ -71,7 +71,7 @@ func CheckProgramStarts(root string, known ReviewedStarts, opts ProgramStartsOpt
 			return err
 		}
 		rel, _ := filepath.Rel(root, path)
-		packages := importNames(file)
+		packages := ImportNames(file)
 		for _, decl := range file.Decls {
 			where := filepath.ToSlash(rel)
 			if fn, ok := decl.(*ast.FuncDecl); ok {
@@ -94,7 +94,8 @@ func CheckProgramStarts(root string, known ReviewedStarts, opts ProgramStartsOpt
 	return found, err
 }
 
-func importNames(file *ast.File) map[string]string {
+// ImportNames maps local package identifiers in file to their full import paths.
+func ImportNames(file *ast.File) map[string]string {
 	out := map[string]string{}
 	for _, imp := range file.Imports {
 		path, _ := strconv.Unquote(imp.Path.Value)
@@ -114,7 +115,7 @@ func startsIn(decl ast.Decl, where string, packages map[string]string, known Rev
 	ast.Inspect(decl, func(n ast.Node) bool {
 		call, isCall := n.(*ast.CallExpr)
 		if !isCall {
-			if lit, ok := n.(*ast.CompositeLit); ok && selected(lit.Type, packages) == "os/exec.Cmd" {
+			if lit, ok := n.(*ast.CompositeLit); ok && Selected(lit.Type, packages) == "os/exec.Cmd" {
 				found = append(found, where+": makes an exec.Cmd by hand; use exec.Command, so that it can be checked")
 			}
 			return true
@@ -122,7 +123,7 @@ func startsIn(decl ast.Decl, where string, packages map[string]string, known Rev
 		if slices.Contains(opts.GateNames, calledName(call)) {
 			gate = max(gate, call.Pos())
 		}
-		sel := selected(call.Fun, packages)
+		sel := Selected(call.Fun, packages)
 		for i, pair := range opts.GuardedPairs {
 			if sel == pair[0] {
 				pairSeen[i][0] = true
@@ -170,7 +171,8 @@ func startsIn(decl ast.Decl, where string, packages map[string]string, known Rev
 	return found
 }
 
-func selected(expr ast.Expr, packages map[string]string) string {
+// Selected returns "<importPath>.<Sel>" when expr is a package-qualified selector.
+func Selected(expr ast.Expr, packages map[string]string) string {
 	sel, ok := expr.(*ast.SelectorExpr)
 	if !ok {
 		return ""

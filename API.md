@@ -9,8 +9,13 @@ Package archtest enforces Go structural encapsulation and architectural boundari
 ### Functions
 - `func CheckLibraryBoundary(rootDir string, dirs, forbiddenPrefixes []string) ([]string, error)` — CheckLibraryBoundary verifies that non-test Go files in dirs under rootDir never import any package matching one of forbiddenPrefixes.
 - `func CheckProgramStarts(root string, known ReviewedStarts, opts ProgramStartsOptions) ([]string, error)` — CheckProgramStarts finds every place in production code that launches an external process without calling a gate or appearing in known, plus unused/undocumented entries.
+- `func ImportNames(file *ast.File) map[string]string` — ImportNames maps local package identifiers in file to their full import paths.
 - `func LoadAccessDebt(data []byte) (map[string]int, error)` — LoadAccessDebt parses a JSON object mapping "dir.Struct" -> allowed count.
 - `func ParseRegistry(spec string) map[string][]string` — ParseRegistry parses a compact "path/a.go=One,Two;path/b.go=Three" registry spec.
+- `func Selected(expr ast.Expr, packages map[string]string) string` — Selected returns "<importPath>.<Sel>" when expr is a package-qualified selector.
+- `func SortViolations(v []EncapsulationViolation)` — SortViolations sorts violations deterministically by file, line, rule, and message.
+- `func SourcePath(dir string, fset *token.FileSet, file *ast.File) string` — SourcePath returns the slash-separated path of file relative to dir.
+- `func WalkPackages(root string, visit func(string, *token.FileSet, []*ast.File)) error` — WalkPackages parses all non-test Go files under root, grouped by directory.
 
 ### Types
 #### `type EncapsulationViolation`

@@ -33,7 +33,8 @@ type EncapsulationViolation struct {
 	Struct  string // owner of the private field, for access violations
 }
 
-func sortViolations(v []EncapsulationViolation) {
+// SortViolations sorts violations deterministically by file, line, rule, and message.
+func SortViolations(v []EncapsulationViolation) {
 	slices.SortFunc(v, func(a, b EncapsulationViolation) int {
 		return cmp.Or(cmp.Compare(a.File, b.File), cmp.Compare(a.Line, b.Line), cmp.Compare(a.Rule, b.Rule), cmp.Compare(a.Message, b.Message))
 	})
@@ -57,8 +58,8 @@ func ParseRegistry(spec string) map[string][]string {
 	return registry
 }
 
-// walkPackages parses all non-test Go files under root, grouped by directory.
-func walkPackages(root string, visit func(string, *token.FileSet, []*ast.File)) error {
+// WalkPackages parses all non-test Go files under root, grouped by directory.
+func WalkPackages(root string, visit func(string, *token.FileSet, []*ast.File)) error {
 	fset := token.NewFileSet()
 	dirs := map[string][]*ast.File{}
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
@@ -96,7 +97,8 @@ func walkPackages(root string, visit func(string, *token.FileSet, []*ast.File)) 
 	return nil
 }
 
-func sourcePath(dir string, fset *token.FileSet, file *ast.File) string {
+// SourcePath returns the slash-separated path of file relative to dir.
+func SourcePath(dir string, fset *token.FileSet, file *ast.File) string {
 	return filepath.ToSlash(filepath.Join(dir, filepath.Base(fset.File(file.Pos()).Name())))
 }
 
@@ -162,10 +164,10 @@ func hasState(st *ast.StructType) bool {
 func CheckStatefulStructs(rootDir string, registry map[string][]string) ([]EncapsulationViolation, error) {
 	var out []EncapsulationViolation
 	seen := map[string]bool{}
-	err := walkPackages(rootDir, func(dir string, fset *token.FileSet, files []*ast.File) {
+	err := WalkPackages(rootDir, func(dir string, fset *token.FileSet, files []*ast.File) {
 		pointers := pointerReceivers(files)
 		for _, file := range files {
-			path := sourcePath(dir, fset, file)
+			path := SourcePath(dir, fset, file)
 			seen[path] = true
 			found := map[string]bool{}
 			for _, decl := range file.Decls {
@@ -216,7 +218,7 @@ func CheckStatefulStructs(rootDir string, registry map[string][]string) ([]Encap
 			return nil, fmt.Errorf("registered file %s not found under %s", path, rootDir)
 		}
 	}
-	sortViolations(out)
+	SortViolations(out)
 	return slices.Compact(out), nil
 }
 
@@ -274,7 +276,7 @@ func CheckCrossReceiverAccess(rootDir string) ([]EncapsulationViolation, error) 
 // It resolves local fields without loading external module dependencies.
 func CheckPrivateAccess(rootDir string, registry map[string][]string) ([]EncapsulationViolation, error) {
 	var out []EncapsulationViolation
-	err := walkPackages(rootDir, func(dir string, fset *token.FileSet, files []*ast.File) {
+	err := WalkPackages(rootDir, func(dir string, fset *token.FileSet, files []*ast.File) {
 		cfg := types.Config{Error: func(error) {}}
 		info := types.Info{Selections: map[*ast.SelectorExpr]*types.Selection{}, Types: map[ast.Expr]types.TypeAndValue{}}
 		pkg, _ := cfg.Check(dir, fset, files, &info)
@@ -295,11 +297,11 @@ func CheckPrivateAccess(rootDir string, registry map[string][]string) ([]Encapsu
 		}
 		var registered []string
 		for _, file := range files {
-			registered = append(registered, registry[sourcePath(dir, fset, file)]...)
+			registered = append(registered, registry[SourcePath(dir, fset, file)]...)
 		}
 		owned := ownedState(pkg, receivers, registered)
 		for _, file := range files {
-			path := sourcePath(dir, fset, file)
+			path := SourcePath(dir, fset, file)
 			for _, decl := range file.Decls {
 				fn, ok := decl.(*ast.FuncDecl)
 				if !ok || fn.Body == nil {
@@ -347,7 +349,7 @@ func CheckPrivateAccess(rootDir string, registry map[string][]string) ([]Encapsu
 			}
 		}
 	})
-	sortViolations(out)
+	SortViolations(out)
 	return out, err
 }
 
