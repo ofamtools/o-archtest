@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 160" width="840" height="160" role="img" aria-label="o-archtest">
+  <title>o-archtest — Stdlib-only Go AST encapsulation linter and apidoc generator</title>
+  <rect x="2" y="2" width="836" height="156" rx="20" fill="#fdf7ec" stroke="#e3cfb0" stroke-width="1.5"/>
+  <circle cx="80" cy="80" r="72" fill="#ffb43a" opacity="0.10"/>
+  <g opacity="0.28" fill="none" stroke="#c98834" stroke-width="1.2">
+    <rect x="748" y="34" width="54" height="54" rx="8"/>
+    <rect x="760" y="46" width="30" height="30" rx="5"/>
+    <line x1="775" y1="26" x2="775" y2="96"/>
+    <line x1="740" y1="61" x2="810" y2="61"/>
+  </g>
+  <rect x="28" y="28" width="104" height="104" rx="24" fill="#2a1a12" stroke="#4a352a" stroke-width="1.5"/>
+  <circle cx="80" cy="80" r="40" fill="#ffb43a" opacity="0.18"/>
+  <g opacity="0.28" stroke="#ffb43a" stroke-width="1.2">
+    <line x1="80" y1="40" x2="80" y2="120"/>
+    <line x1="40" y1="80" x2="120" y2="80"/>
+  </g>
+  <rect x="46" y="46" width="68" height="68" rx="12" fill="none" stroke="#a6754d" stroke-width="2"/>
+  <circle cx="46" cy="46" r="2.8" fill="#ffb43a"/>
+  <circle cx="114" cy="46" r="2.8" fill="#ffb43a"/>
+  <circle cx="46" cy="114" r="2.8" fill="#ffb43a"/>
+  <circle cx="114" cy="114" r="2.8" fill="#ffb43a"/>
+  <rect x="58" y="58" width="44" height="44" rx="8" fill="#352117" stroke="#ffb43a" stroke-width="2.5"/>
+  <path d="M68.5 81 L76.5 89 L92.5 71.5" fill="none" stroke="#ffe3a0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="156" y="34" width="160" height="22" rx="11" fill="#f5e7ce" stroke="#dfc397" stroke-width="1"/>
+  <circle cx="169" cy="45" r="3.5" fill="#d97f1e"/>
+  <text x="180" y="49" fill="#5e4128" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600">ofam.dev/o-archtest</text>
+  <text x="156" y="97" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="-0.8"><tspan fill="#d97f1e">o-</tspan><tspan fill="#241a12">archtest</tspan></text>
+  <text x="156" y="125" fill="#6b523d" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15">Stdlib-only Go AST encapsulation linter, boundary checks &amp; apidoc CLI</text>
+</svg>
